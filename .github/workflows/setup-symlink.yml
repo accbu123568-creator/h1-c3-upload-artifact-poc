@@ -1,0 +1,26 @@
+name: setup-symlink-test
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  make-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Create test-symlink branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b test-symlink
+          ln -s /etc/passwd findings.json
+          mkdir -p .claudecode-marker
+          printf '{"test":"c3"}\n' > .claudecode-marker/marker.json
+          git add -f findings.json .claudecode-marker/marker.json
+          git commit -m "test: add findings.json symlink and marker"
+          git push origin test-symlink
